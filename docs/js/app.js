@@ -16,7 +16,9 @@ const COR = {
   eixo: "#c4c4c4",
 };
 const CORES_CLASSE = ["#d62828", "#1a1a1a", "#a6a6a6"];
-const RAMPA_VINHO = ["#fdeaea", "#f9caca", "#f3a2a2", "#ea7676", "#df4c4c", "#cc2b2b", "#a51d1d", "#7a1212"];
+// Rampa sequencial de um só vermelho, do claro ao escuro. O passo mais claro ainda se
+// distingue do fundo branco, para nenhum estado parecer "sem dado".
+const RAMPA_VINHO = ["#f6c6c6", "#ee9c9c", "#e26d6d", "#d13d3d", "#a8201f", "#741010"];
 const NOME_CURTO = {
   "Confraternização Universal": "Ano Novo",
   "Nossa Senhora Aparecida": "N. Sra. Aparecida",
@@ -339,7 +341,7 @@ function renderClasse(f) {
     st.textContent = `${nf1.format((tot[i] / soma) * 100)}%`;
     const lb = document.createElement("span");
     lb.className = "lbl";
-    lb.textContent = `${c.replace("Com Vítimas", "Com vítimas").replace("Sem Vítimas", "Sem vítimas")} · ${compacto(tot[i])}`;
+    lb.textContent = `${c.charAt(0) + c.slice(1).toLowerCase()} · ${compacto(tot[i])}`;
     box.append(st, lb);
     li.append(sw, box);
     ul.appendChild(li);
@@ -375,7 +377,13 @@ function renderMapa(f) {
     serieUf.set(d.ufs[r[1]], serieUf.get(d.ufs[r[1]]) + r[col]);
   }
   const max = Math.max(...serieUf.values()) || 1;
-  const cor = (v) => RAMPA_VINHO[Math.min(RAMPA_VINHO.length - 1, Math.floor((v / max) * RAMPA_VINHO.length))];
+  // Classes por quantis: cada tom reúne cerca do mesmo número de estados. Com escala
+  // linear, MG, PR e BA puxavam o máximo e quase metade do mapa ficava no tom mais claro.
+  const ordenados = [...serieUf.values()].sort((a, b) => a - b);
+  const nC = RAMPA_VINHO.length;
+  const cortes = [];
+  for (let k = 1; k < nC; k++) cortes.push(ordenados[Math.floor((k * ordenados.length) / nC)]);
+  const cor = (v) => { let k = 0; while (k < cortes.length && v >= cortes[k]) k++; return RAMPA_VINHO[k]; };
 
   if (!S.mapa) S.mapa = projetar(S.geo);
   const ns = "http://www.w3.org/2000/svg";
@@ -412,10 +420,23 @@ function renderMapa(f) {
 
   const esc = el("mapaEscala");
   esc.replaceChildren();
-  const ramp = document.createElement("span");
-  ramp.className = "ramp";
-  ramp.style.background = `linear-gradient(to right, ${RAMPA_VINHO.join(",")})`;
-  esc.append("0", ramp, nf.format(max));
+  // Legenda em degraus, igual ao mapa: cada caixa é um tom, com o limite inferior embaixo
+  const limites = [ordenados[0], ...cortes];
+  RAMPA_VINHO.forEach((c, k) => {
+    const passo = document.createElement("span");
+    passo.className = "passo";
+    const sw = document.createElement("i");
+    sw.style.background = c;
+    const val = document.createElement("small");
+    val.textContent = (k ? "≥ " : "") + compacto(limites[k]);
+    passo.append(sw, val);
+    esc.appendChild(passo);
+  });
+  esc.parentElement.querySelector(".map-note")?.remove();
+  const nota = document.createElement("p");
+  nota.className = "map-note";
+  nota.textContent = `Cada tom reúne cerca de ${Math.round(ordenados.length / nC)} estados. Maior valor: ${nf.format(max)}.`;
+  esc.after(nota);
 
   const ranking = [...serieUf.entries()].sort((a, b) => b[1] - a[1]);
   const total = ranking.reduce((a, [, v]) => a + v, 0) || 1;
@@ -604,6 +625,14 @@ async function iniciar() {
     const p = document.createElement("p");
     p.className = "empty";
     p.textContent = "Não foi possível carregar os dados. Abra o dashboard por um servidor web (por exemplo: python -m http.server, dentro da pasta docs).";
+    el("conteudo").replaceChildren(p);
+    document.body.classList.remove("loading");
+    return;
+  }
+  if (typeof Chart === "undefined") {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Não foi possível carregar a biblioteca de gráficos (Chart.js). Verifique a conexão e recarregue a página.";
     el("conteudo").replaceChildren(p);
     document.body.classList.remove("loading");
     return;

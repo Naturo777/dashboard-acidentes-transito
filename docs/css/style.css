@@ -113,8 +113,11 @@ code { font-size: 0.9em; background: #f2f2f2; padding: 1px 5px; border-radius: 3
 .map-box path { stroke: #ffffff; stroke-width: 0.6; cursor: default; }
 .map-box path:hover, .map-box path:focus { stroke: var(--text); stroke-width: 1.5; outline: none; }
 .map-box path.sel { stroke: var(--text); stroke-width: 1.8; }
-.map-scale { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-2); margin: 4px 0 6px; }
-.map-scale .ramp { flex: 1; max-width: 220px; height: 8px; border-radius: 4px; }
+.map-scale { display: flex; gap: 3px; margin: 6px 0 2px; max-width: 420px; }
+.map-scale .passo { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.map-scale i { display: block; height: 10px; border-radius: 2px; }
+.map-scale small { font-size: 11px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-note { margin: 2px 0 8px; font-size: 11.5px; color: var(--text-2); }
 .uf-table { max-height: 230px; }
 
 /* ---------- Indicadores (coluna direita) ---------- */

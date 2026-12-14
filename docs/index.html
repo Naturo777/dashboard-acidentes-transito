@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acidentes nas rodovias federais ao longo do ano e nos feriados (2017–2025)</title>
+  <meta name="description" content="Dashboard de acidentes nas rodovias federais brasileiras ao longo do ano, com destaque para os feriados nacionais. Dados abertos da Polícia Rodoviária Federal, 2017 a 2025.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <span class="corner" aria-hidden="true"></span>
+      <div>
+        <h1>Acidentes nas rodovias federais ao longo do ano</h1>
+        <p class="subtitle">Feriados nacionais em destaque · <span id="periodoLabel">2017–2025</span> · dados abertos da Polícia Rodoviária Federal</p>
+      </div>
+    </header>
+
+    <form class="filters" id="filtros" aria-label="Filtros">
+      <label>Ano
+        <select id="fAno"><option value="">Todos (2017–2025)</option></select>
+      </label>
+      <label>Estado
+        <select id="fUf"><option value="">Brasil</option></select>
+      </label>
+      <label>Medida
+        <select id="fMetrica">
+          <option value="mortos">Mortes</option>
+          <option value="acidentes">Acidentes</option>
+          <option value="feridos_graves">Feridos graves</option>
+        </select>
+      </label>
+      <button type="reset" class="btn-link">Limpar filtros</button>
+    </form>
+
+    <main id="conteudo" class="layout">
+      <!-- Coluna esquerda -->
+      <section class="card area-feriados">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 8h14v10H5V10Zm2 2v2h2v-2H7Zm4 0v2h2v-2h-2Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> por dia em cada feriado</h2>
+          <button type="button" class="btn-table" data-table="tblFeriados">Tabela</button>
+        </header>
+        <p class="card-lead" id="leadFeriados"></p>
+        <div class="chart-box feriados-box"><canvas id="cFeriados" role="img" aria-label="Média diária por feriado, com linhas de referência"></canvas></div>
+        <div class="table-wrap" id="tblFeriados" hidden></div>
+      </section>
+
+      <section class="card area-classe">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 2v10h10A10 10 0 0 0 11 2Zm-2 2.07A8.01 8.01 0 0 0 4 12a8 8 0 0 0 15.93 2H9V4.07Z"/></svg></span>
+          <h2>Gravidade dos acidentes</h2>
+        </header>
+        <div class="donut-row">
+          <div class="donut-box"><canvas id="cClasse" role="img" aria-label="Acidentes por gravidade"></canvas></div>
+          <ul class="legend" id="legClasse"></ul>
+        </div>
+      </section>
+
+      <!-- Coluna central -->
+      <section class="card area-mapa">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> por estado</h2>
+        </header>
+        <div class="map-box" id="mapa" role="img" aria-label="Mapa do Brasil por estado"></div>
+        <div class="map-scale" id="mapaEscala" aria-hidden="true"></div>
+        <div class="table-wrap uf-table" id="tblUf"></div>
+      </section>
+
+      <!-- Coluna direita: indicadores -->
+      <aside class="area-kpis" aria-label="Indicadores principais">
+        <article class="kpi">
+          <p class="pill"><span class="pill-icon" aria-hidden="true">!</span>Acidentes</p>
+          <p class="kpi-value" id="kAcidentes">–</p>
+          <p class="kpi-sub" id="kAcidentesSub"></p>
+        </article>
+        <article class="kpi">
+          <p class="pill"><span class="pill-icon" aria-hidden="true">✝</span>Mortes</p>
+          <p class="kpi-value" id="kMortos">–</p>
+          <p class="kpi-sub" id="kMortosSub"></p>
+        </article>
+        <article class="kpi">
+          <p class="pill"><span class="pill-icon" aria-hidden="true">★</span>Em feriados</p>
+          <p class="kpi-value" id="kFeriado">–</p>
+          <p class="kpi-sub" id="kFeriadoSub"></p>
+        </article>
+        <article class="kpi">
+          <p class="pill"><span class="pill-icon" aria-hidden="true">▲</span>Feriado mais crítico</p>
+          <p class="kpi-value small" id="kPior">–</p>
+          <p class="kpi-sub" id="kPiorSub"></p>
+        </article>
+      </aside>
+
+      <!-- Linha do ano -->
+      <section class="card area-ano">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3V3Zm4 12 4-5 3 3 5-7 1.6 1.2-6.4 9-3-3-2.6 3.3L7 15Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> dia a dia ao longo do ano</h2>
+          <button type="button" class="btn-table" data-table="tblMes">Tabela por mês</button>
+        </header>
+        <p class="card-lead" id="leadAno"></p>
+        <div class="chart-box tall"><canvas id="cAno" role="img" aria-label="Série diária com os feriados destacados"></canvas></div>
+        <div class="table-wrap" id="tblMes" hidden></div>
+      </section>
+
+      <section class="card area-mes">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10H4Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> por dia, média de cada mês</h2>
+        </header>
+        <div class="chart-box"><canvas id="cMes" role="img" aria-label="Média diária por mês"></canvas></div>
+      </section>
+
+      <section class="card area-semana">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10H4Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> por dia da semana (média)</h2>
+        </header>
+        <div class="chart-box"><canvas id="cSemana" role="img" aria-label="Média por dia da semana"></canvas></div>
+      </section>
+
+      <section class="card area-tipo">
+        <header class="card-head">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 11 6.5 6.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5v-7Zm2.2-1h9.6l-1-3H8.2l-1 3ZM7.5 14a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></span>
+          <h2><span class="js-metrica">Mortes</span> por tipo de acidente</h2>
+        </header>
+        <div class="chart-box"><canvas id="cTipo" role="img" aria-label="Principais tipos de acidente"></canvas></div>
+      </section>
+
+      <section class="card area-sobre">
+        <h2>Sobre os dados</h2>
+        <ul>
+          <li><strong>Fonte:</strong> <a href="https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf" target="_blank" rel="noopener">Dados Abertos da Polícia Rodoviária Federal</a>, acidentes agrupados por ocorrência: <span id="metaRegistros"></span> acidentes de 2017 a 2025. Cobre só as <strong>rodovias federais</strong>; acidentes em vias urbanas, estaduais e municipais não entram.</li>
+          <li><strong>Feriados:</strong> feriados nacionais fixos e móveis (Carnaval, Sexta-feira Santa e Corpus Christi, calculados a partir da Páscoa). O Dia da Consciência Negra entra a partir de 2024, quando virou feriado nacional. Feriados estaduais e municipais não entram.</li>
+          <li><strong>Feriadão:</strong> cada feriado conta junto com o fim de semana encostado e a "ponte" (a segunda antes de um feriado na terça, ou a sexta depois de um feriado na quinta). Quando dois feriados se encostam, os dias ficam com o primeiro.</li>
+          <li><strong>Comparação justa:</strong> feriadões têm muitos sábados e domingos, que já são dias mais violentos. Por isso a média de cada feriado é comparada com os dias comuns e também com os fins de semana comuns.</li>
+          <li><strong>Mortes:</strong> contadas no registro da ocorrência pela PRF; mortes que acontecem depois, no hospital, podem não estar incluídas.</li>
+          <li><strong>Tratamento:</strong> script Python (pandas) em <code>scripts/etl.py</code>: extração dos 9 arquivos anuais, limpeza, calendário de feriados e agregação em JSON. Mapa: malha dos estados do IBGE.</li>
+        </ul>
+        <p class="credit">Projeto de portfólio de Marcelo Falcão · Atualizado em <span id="metaGerado"></span></p>
+      </section>
+    </main>
+  </div>
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>

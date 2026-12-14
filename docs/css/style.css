@@ -1,0 +1,179 @@
+/* Estética de painel executivo em branco, preto e vermelho: cartões brancos com
+   ícone e título sublinhado, destaques em vermelho e textos em preto. */
+:root {
+  --page: #f2f2f2;
+  --surface: #ffffff;
+  --text: #111111;
+  --text-2: #595959;
+  --grid: #e8e8e8;
+  --axis: #c4c4c4;
+  --sage: #d62828;        /* vermelho principal */
+  --sage-dark: #111111;   /* preto */
+  --sage-pill: #111111;   /* pílulas pretas */
+  --wine: #d62828;
+  --wine-dark: #a51d1d;
+  --radius: 4px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--text); background: var(--page); }
+a { color: var(--wine-dark); }
+code { font-size: 0.9em; background: #f2f2f2; padding: 1px 5px; border-radius: 3px; }
+
+.page { max-width: 1440px; margin: 0 auto; padding: 0 28px 40px; }
+
+/* ---------- Cabeçalho ---------- */
+.page-head { position: relative; padding: 34px 0 14px; }
+.corner {
+  position: absolute; top: 0; left: -28px; width: 20px; height: 20px;
+  background: linear-gradient(135deg, var(--sage-dark) 50%, var(--wine) 50%);
+}
+.page-head h1 { margin: 0; font-size: 32px; font-weight: 300; letter-spacing: -0.01em; }
+.subtitle { margin: 6px 0 0; color: var(--text-2); font-size: 14px; }
+
+/* ---------- Filtros ---------- */
+.filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px;
+  padding: 12px 0 18px; position: sticky; top: 0; z-index: 5; background: var(--page);
+}
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+.filters select {
+  font: inherit; font-size: 14px; color: var(--text); padding: 7px 10px;
+  border: 1px solid #cccccc; border-radius: var(--radius); background: #fff; min-width: 140px;
+}
+.btn-link { font: inherit; font-size: 13px; border: 0; background: none; color: var(--wine-dark); cursor: pointer; padding: 8px 2px; }
+
+/* ---------- Grade (3 colunas, como um slide executivo) ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 260px;
+  grid-template-areas:
+    "feriados mapa  kpis"
+    "classe   mapa  kpis"
+    "ano      ano   ano"
+    "tipo     mes   semana"
+    "sobre    sobre sobre";
+  gap: 18px;
+}
+.area-feriados { grid-area: feriados; }
+.area-classe { grid-area: classe; }
+.area-mapa { grid-area: mapa; }
+.area-kpis { grid-area: kpis; }
+.area-ano { grid-area: ano; }
+.area-mes { grid-area: mes; }
+.area-semana { grid-area: semana; }
+.area-tipo { grid-area: tipo; }
+.area-sobre { grid-area: sobre; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(31, 36, 33, 0.08);
+  padding: 16px 20px 18px;
+  min-width: 0;
+}
+.card-head {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 10px; border-bottom: 1px solid #dddddd; position: relative;
+}
+.card-head::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; width: 56%; height: 2px; background: var(--wine);
+}
+.card h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.icon {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid #dddddd; color: var(--wine);
+}
+.icon svg { width: 16px; height: 16px; fill: currentColor; }
+.card-lead { margin: 10px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.btn-table {
+  font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+  border: 1px solid #dddddd; background: #fff; border-radius: var(--radius); padding: 3px 9px; color: var(--text-2);
+}
+.btn-table[aria-expanded="true"] { background: #f2f2f2; }
+
+.chart-box { position: relative; height: 240px; margin-top: 12px; }
+.chart-box.tall { height: 300px; }
+.feriados-box { height: 400px; }
+
+/* ---------- Rosca ---------- */
+.donut-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.donut-box { position: relative; width: 170px; max-width: 170px; height: 170px; flex-shrink: 0; }
+.donut-box canvas { max-width: 170px; max-height: 170px; }
+.legend { list-style: none; margin: 0; padding: 0; font-size: 13px; display: grid; gap: 10px; }
+.legend li { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 2px; margin-top: 3px; }
+.legend strong { font-size: 16px; display: block; }
+.legend span.lbl { color: var(--text-2); }
+
+/* ---------- Mapa ---------- */
+.map-box { margin-top: 10px; }
+.map-box svg { width: 100%; height: auto; display: block; max-height: 420px; }
+.map-box path { stroke: #ffffff; stroke-width: 0.6; cursor: default; }
+.map-box path:hover, .map-box path:focus { stroke: var(--text); stroke-width: 1.5; outline: none; }
+.map-box path.sel { stroke: var(--text); stroke-width: 1.8; }
+.map-scale { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-2); margin: 4px 0 6px; }
+.map-scale .ramp { flex: 1; max-width: 220px; height: 8px; border-radius: 4px; }
+.uf-table { max-height: 230px; }
+
+/* ---------- Indicadores (coluna direita) ---------- */
+.area-kpis { display: grid; gap: 18px; align-content: start; }
+.kpi {
+  background: var(--surface); border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(31, 36, 33, 0.08);
+  border-right: 4px solid var(--wine);
+  padding: 16px 18px 16px; text-align: center;
+}
+.pill {
+  display: flex; align-items: center; gap: 8px; margin: 0 auto 10px; width: fit-content; max-width: 100%;
+  background: var(--sage-pill); color: #fff; font-size: 13px; padding: 4px 16px 4px 4px; border-radius: 999px;
+}
+.pill-icon {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--wine); color: #fff; font-size: 12px; font-weight: 700;
+}
+.kpi-value { margin: 0; font-size: 28px; font-weight: 600; }
+.kpi-value.small { font-size: 20px; line-height: 1.2; }
+.kpi-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+
+/* ---------- Tabelas ---------- */
+.table-wrap { margin-top: 12px; overflow: auto; max-height: 340px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--grid); }
+th { font-weight: 600; color: var(--text-2); background: #f5f5f5; position: sticky; top: 0; }
+tbody tr:nth-child(odd) td { background: #fafafa; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.sel td { background: #fdeaea !important; font-weight: 600; }
+
+.tooltip {
+  position: fixed; z-index: 20; pointer-events: none; background: #fff; color: var(--text);
+  border: 1px solid rgba(11, 11, 11, 0.1); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.4;
+}
+.tooltip strong { display: block; font-size: 15px; }
+
+/* ---------- Sobre ---------- */
+.area-sobre ul { padding-left: 18px; font-size: 14px; line-height: 1.6; color: #333; }
+.area-sobre li { margin-bottom: 6px; }
+.credit { font-size: 12px; color: var(--text-2); margin: 10px 0 0; }
+.empty { color: var(--text-2); font-size: 14px; padding: 40px 0; text-align: center; }
+.loading .layout { opacity: 0.5; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "kpis kpis" "feriados mapa" "classe mapa" "ano ano" "tipo tipo" "mes semana" "sobre sobre";
+  }
+  .area-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page { padding: 0 14px 30px; }
+  .page-head h1 { font-size: 24px; }
+  .filters { position: static; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kpis" "feriados" "classe" "mapa" "ano" "mes" "semana" "tipo" "sobre"; }
+  .area-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donut-row { flex-direction: column; align-items: flex-start; }
+}

@@ -90,7 +90,7 @@ function serieDiaria(f, { ignorarUf = false } = {}) {
 
 /* ---------- Chart.js ---------- */
 function configurarChartJs() {
-  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  Chart.defaults.font.family = '"Overpass", "Arial Narrow", sans-serif';
   Chart.defaults.font.size = 12;
   Chart.defaults.color = COR.texto2;
   Chart.defaults.borderColor = COR.grade;
@@ -103,7 +103,7 @@ function configurarChartJs() {
   Object.assign(Chart.defaults.plugins.legend.labels, { usePointStyle: true, boxWidth: 8, boxHeight: 8 });
 }
 
-const fonte = (peso = 400, tam = 12) => `${peso} ${tam}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+const fonte = (peso = 400, tam = 12) => `${peso} ${tam}px "Overpass", "Arial Narrow", sans-serif`;
 
 // Valor na ponta das barras (série única)
 const rotuloNaPonta = {

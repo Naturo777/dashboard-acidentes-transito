@@ -13,7 +13,7 @@
   --wine: #d62828;
   --wine-dark: #a51d1d;
   --radius: 4px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Overpass", "Highway Gothic", "Arial Narrow", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -130,7 +130,7 @@ code { font-size: 0.9em; background: #f2f2f2; padding: 1px 5px; border-radius: 3
 .kpi {
   background: var(--surface); border-radius: var(--radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  border-right: 4px solid var(--wine);
+  border: 1px solid rgba(214, 40, 40, 0.35);
   padding: 16px 18px 16px; text-align: center;
 }
 .pill {
@@ -141,7 +141,7 @@ code { font-size: 0.9em; background: #f2f2f2; padding: 1px 5px; border-radius: 3
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
   background: var(--wine); color: #fff; font-size: 12px; font-weight: 700;
 }
-.kpi-value { margin: 0; font-size: 28px; font-weight: 600; }
+.kpi-value { margin: 0; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .kpi-value.small { font-size: 20px; line-height: 1.2; }
 .kpi-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
 
